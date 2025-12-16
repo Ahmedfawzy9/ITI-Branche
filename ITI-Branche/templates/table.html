@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+    <h2 class="mb-4 text-center">Branches Table</h2>
+    <div class="table-responsive">
+        <table class="table table-bordered table-hover" id="branchesTable">
+            <thead class="table-dark text-center">
+                <tr>
+                    <th>Name</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th>Tracks</th>
+                </tr>
+            </thead>
+            <tbody id="branchesBody">
+                <tr>
+                    <td colspan="4" class="text-center text-muted">Loading data...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+    const tbody = document.getElementById("branchesBody");
+    tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted">Loading...</td></tr>`;
+
+    try {
+        const response = await fetch("http://localhost:8080/geoserver/isi/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=isi:iti-Branches&outputFormat=application/json");
+        if (!response.ok) throw new Error("Failed to fetch data");
+        const data = await response.json();
+
+        const features = data.features;
+        if (features.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" class="text-center text-muted">No branches found.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = "";
+        features.forEach(f => {
+            const props = f.properties;
+            const coords = f.geometry.coordinates;
+            const row = `
+                <tr>
+                    <td>${props.Branch}</td>
+                    <td>${coords[1].toFixed(6)}</td>
+                    <td>${coords[0].toFixed(6)}</td>
+                    <td>${props.track}</td>
+                </tr>`;
+            tbody.insertAdjacentHTML("beforeend", row);
+        });
+    } catch (error) {
+        console.error("Error:", error);
+        tbody.innerHTML = `<tr><td colspan="4" class="text-center text-danger">Error loading data.</td></tr>`;
+    }
+});
+</script>
+{% endblock %}

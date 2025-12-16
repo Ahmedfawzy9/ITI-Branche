@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="text-center mb-4">Add New Branch</h3>
+
+<div class="card p-4 shadow-sm">
+    <form id="addBranchForm">
+        <div class="mb-3">
+            <label class="form-label">Branch Name:</label>
+            <input type="text" class="form-control" id="name" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Latitude (Y):</label>
+            <input type="number" step="any" class="form-control" id="y" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Longitude (X):</label>
+            <input type="number" step="any" class="form-control" id="x" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Tracks:</label>
+            <input type="text" class="form-control" id="tracks" required>
+        </div>
+        <button type="submit" class="btn btn-success w-100">Add Branch</button>
+    </form>
+</div>
+
+<script>
+document.getElementById("addBranchForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = {
+        name: document.getElementById("name").value,
+        x: document.getElementById("x").value,
+        y: document.getElementById("y").value,
+        tracks: document.getElementById("tracks").value
+    };
+
+    const res = await fetch("/add_branch", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+    alert(result.message);
+});
+</script>
+{% endblock %}
